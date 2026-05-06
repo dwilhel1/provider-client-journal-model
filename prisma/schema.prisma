@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma/client"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Provider {
+  id        Int              @id @default(autoincrement())
+  name      String
+  email     String           @unique
+  clients   ProviderClient[]
+  createdAt DateTime         @default(now())
+}
+
+model Client {
+  id             Int              @id @default(autoincrement())
+  name           String
+  email          String           @unique
+  providers      ProviderClient[]
+  journalEntries JournalEntry[]
+  createdAt      DateTime         @default(now())
+}
+
+model ProviderClient {
+  id         Int      @id @default(autoincrement())
+  provider   Provider @relation(fields: [providerId], references: [id])
+  providerId Int
+  client     Client   @relation(fields: [clientId], references: [id])
+  clientId   Int
+  plan       String   @default("basic")
+  createdAt  DateTime @default(now())
+
+  @@unique([providerId, clientId])
+}
+
+model JournalEntry {
+  id        Int      @id @default(autoincrement())
+  text      String
+  client    Client   @relation(fields: [clientId], references: [id])
+  clientId  Int
+  createdAt DateTime @default(now())
+}
